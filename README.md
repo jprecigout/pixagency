@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/images/logo.png" alt="Pixagency, vos agents IA au travail" width="480"></p>
+
 # Pixagency
 
 Application de supervision des sessions Claude : un serveur Rust (`axum`) reçoit l'état des sessions et l'affiche en temps réel dans un bureau en pixel art, où chaque session est un personnage à son poste.
@@ -49,3 +51,4 @@ Les règles de contribution sont dans [CLAUDE.md](CLAUDE.md).
 
 - Police [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) de CodeMan38, sous licence SIL Open Font License 1.1 ([`crates/web/assets/fonts/OFL.txt`](crates/web/assets/fonts/OFL.txt)).
 - Sprites du bureau dessinés pour Pixagency, directement en code (`crates/web/assets/js/sprites.js`).
+- Logo pixel art dessiné pour Pixagency : grille de pixels dans [`tools/gen_logo.py`](tools/gen_logo.py), qui génère `crates/web/assets/logo.svg` (`python3 tools/gen_logo.py crates/web/assets/logo.svg`) ; les versions PNG (icône iOS, image du README) se régénèrent avec `python3 tools/render_logo_png.py`.

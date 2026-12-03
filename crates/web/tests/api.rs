@@ -170,6 +170,19 @@ async fn index_and_scripts_are_served() {
     let (status, _) = send(&app, get("/js/main.js")).await;
     assert_eq!(status, StatusCode::OK);
 
+    // Logo, used as favicon and in the header.
+    let response = app.clone().oneshot(get("/logo.svg")).await.unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(response.headers()[header::CONTENT_TYPE], "image/svg+xml");
+
+    let response = app
+        .clone()
+        .oneshot(get("/apple-touch-icon.png"))
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(response.headers()[header::CONTENT_TYPE], "image/png");
+
     // The pixel font is vendored, served from the same origin (CSP).
     let response = app
         .clone()
