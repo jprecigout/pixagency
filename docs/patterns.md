@@ -19,6 +19,7 @@ Chaque pattern utilisé dans le code est listé ici avec son emplacement et la r
 | Observer | `SessionUseCases::subscribe` (`tokio::sync::broadcast`), `crates/web/src/events.rs` | Chaque connexion SSE s'abonne aux changements de sessions sans que le service connaisse ses abonnés. |
 | Dependency Injection | `SessionService::new`, `AppState` (`crates/web/src/lib.rs`) | Les dépendances sont des traits passés à la construction ; tests et production branchent des implémentations différentes. |
 | Composition Root | `crates/server/src/main.rs` | Seul endroit qui connaît tous les types concrets et assemble l'application. |
+| Strategy | `banner::Style` (`crates/server/src/banner.rs`) | La même bannière est rendue en couleurs ANSI (terminal) ou en texte brut (logs, `NO_COLOR`), le choix étant fait une seule fois au démarrage. |
 | Cancellation Token (annulation coopérative) | `CancellationToken` (`main.rs`, `events.rs`) | Un seul jeton arrête le serveur et ferme les flux SSE ouverts. |
 
 ## Interface (JavaScript)

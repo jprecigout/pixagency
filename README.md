@@ -36,6 +36,20 @@ cargo test --workspace
 
 En mode debug, les fichiers de `crates/web/assets/` sont relus depuis le disque : il suffit de recharger la page après une modification.
 
+## Configuration
+
+Variables d'environnement lues au démarrage du serveur :
+
+| Variable | Rôle | Défaut |
+|---|---|---|
+| `PIXAGENCY_ADDR` | Adresse d'écoute | `0.0.0.0:8080` |
+| `PIXAGENCY_TOKEN` | Jeton exigé par les routes d'écriture (hooks, `PUT`) | aucun : écriture ouverte |
+| `PIXAGENCY_BANNER` | Bannière de démarrage ; `off`, `0`, `false` ou `no` la masquent | affichée |
+| `NO_COLOR` | Désactive les couleurs de la bannière ([no-color.org](https://no-color.org)) ; `TERM=dumb` aussi | couleurs dans un terminal |
+| `RUST_LOG` | Niveau des logs | `info` |
+
+Au démarrage, le serveur affiche une bannière avec le logo, la version, l'adresse de l'interface et l'état du jeton. Elle est en couleur dans un terminal et en texte brut ailleurs (`docker logs`, fichiers).
+
 ## Documentation
 
 - [Architecture](docs/architecture.md)
