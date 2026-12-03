@@ -1,0 +1,30 @@
+[package]
+name = "pixagency-web"
+description = "Pixagency HTTP layer: REST API, SSE stream and embedded web interface."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+axum.workspace = true
+futures-util.workspace = true
+mime_guess.workspace = true
+pixagency-application.workspace = true
+pixagency-domain.workspace = true
+rust-embed.workspace = true
+serde.workspace = true
+tokio-stream.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+http-body-util.workspace = true
+pixagency-infrastructure.workspace = true
+serde_json.workspace = true
+tokio-util.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "time"] }
+tower.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,25 @@
+[package]
+name = "pixagency-server"
+description = "Pixagency executable: composition root wiring every layer."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "pixagency"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+axum.workspace = true
+pixagency-application.workspace = true
+pixagency-infrastructure.workspace = true
+pixagency-web.workspace = true
+tokio = { workspace = true, features = ["macros", "net", "rt-multi-thread", "signal", "sync"] }
+tokio-util.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true

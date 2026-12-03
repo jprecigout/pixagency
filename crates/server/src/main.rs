@@ -1,0 +1,97 @@
+//! Pixagency server executable.
+//!
+//! This is the **Composition Root**: the only place that knows every concrete
+//! type. It builds the adapters, injects them into the application service
+//! (**Dependency Injection**) and starts the HTTP server.
+
+use std::net::SocketAddr;
+use std::num::NonZeroUsize;
+use std::sync::Arc;
+
+use anyhow::Context;
+use pixagency_application::{SessionService, SessionUseCases};
+use pixagency_infrastructure::{InMemorySessionRepository, SystemClock};
+use pixagency_web::{router, AppState};
+use tokio_util::sync::CancellationToken;
+use tracing_subscriber::EnvFilter;
+
+/// Listen address used when `PIXAGENCY_ADDR` is not set.
+const DEFAULT_ADDR: &str = "0.0.0.0:8080";
+
+/// Events buffered per SSE subscriber before it is asked to resync.
+const EVENT_CAPACITY: NonZeroUsize = NonZeroUsize::new(256).expect("256 is not zero");
+
+#[tokio::main]
+async fn main() -> anyhow::Result<()> {
+    // Log level comes from RUST_LOG, `info` by default.
+    tracing_subscriber::fmt()
+        .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()))
+        .init();
+
+    let addr: SocketAddr = std::env::var("PIXAGENCY_ADDR")
+        .unwrap_or_else(|_| DEFAULT_ADDR.to_owned())
+        .parse()
+        .context("PIXAGENCY_ADDR must be a socket address such as 0.0.0.0:8080")?;
+
+    let service = SessionService::new(
+        Arc::new(InMemorySessionRepository::new()),
+        Arc::new(SystemClock),
+        EVENT_CAPACITY,
+    );
+    let shutdown = CancellationToken::new();
+    let app = router(AppState {
+        service: Arc::new(service) as Arc<dyn SessionUseCases>,
+        shutdown: shutdown.clone(),
+    });
+
+    let listener = tokio::net::TcpListener::bind(addr)
+        .await
+        .with_context(|| format!("cannot bind {addr}"))?;
+    tracing::info!(%addr, "pixagency listening");
+
+    // One token drives both the HTTP server and the open SSE streams, so
+    // `docker stop` completes immediately instead of waiting for clients.
+    let trigger = shutdown.clone();
+    tokio::spawn(async move {
+        shutdown_signal().await;
+        trigger.cancel();
+    });
+
+    axum::serve(listener, app)
+        .with_graceful_shutdown(shutdown.cancelled_owned())
+        .await
+        .context("http server failed")?;
+    tracing::info!("pixagency stopped");
+    Ok(())
+}
+
+/// Resolves on Ctrl+C or SIGTERM (sent by `docker stop`).
+async fn shutdown_signal() {
+    let ctrl_c = async {
+        if let Err(error) = tokio::signal::ctrl_c().await {
+            tracing::error!(%error, "cannot listen for ctrl-c");
+        }
+    };
+
+    #[cfg(unix)]
+    let terminate = async {
+        match tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()) {
+            Ok(mut signal) => {
+                signal.recv().await;
+            }
+            Err(error) => {
+                tracing::error!(%error, "cannot listen for SIGTERM");
+                std::future::pending::<()>().await;
+            }
+        }
+    };
+
+    #[cfg(not(unix))]
+    let terminate = std::future::pending::<()>();
+
+    tokio::select! {
+        () = ctrl_c => {},
+        () = terminate => {},
+    }
+    tracing::info!("shutdown signal received");
+}
