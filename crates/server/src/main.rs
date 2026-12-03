@@ -11,7 +11,7 @@ use std::sync::Arc;
 use anyhow::Context;
 use pixagency_application::{SessionService, SessionUseCases};
 use pixagency_infrastructure::{InMemorySessionRepository, SystemClock};
-use pixagency_web::{router, AppState};
+use pixagency_web::{router, AccessToken, AppState};
 use tokio_util::sync::CancellationToken;
 use tracing_subscriber::EnvFilter;
 
@@ -38,10 +38,19 @@ async fn main() -> anyhow::Result<()> {
         Arc::new(SystemClock),
         EVENT_CAPACITY,
     );
+    // Optional shared secret for the write routes (hooks, PUT).
+    let write_token = std::env::var("PIXAGENCY_TOKEN")
+        .ok()
+        .and_then(AccessToken::new);
+    if write_token.is_none() {
+        tracing::warn!("PIXAGENCY_TOKEN is not set: write routes accept anyone");
+    }
+
     let shutdown = CancellationToken::new();
     let app = router(AppState {
         service: Arc::new(service) as Arc<dyn SessionUseCases>,
         shutdown: shutdown.clone(),
+        write_token,
     });
 
     let listener = tokio::net::TcpListener::bind(addr)

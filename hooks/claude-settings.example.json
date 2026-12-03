@@ -1,0 +1,157 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "http",
+            "url": "http://localhost:8080/api/hooks",
+            "timeout": 3,
+            "headers": {
+              "Authorization": "Bearer $PIXAGENCY_TOKEN"
+            },
+            "allowedEnvVars": [
+              "PIXAGENCY_TOKEN"
+            ]
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "http",
+            "url": "http://localhost:8080/api/hooks",
+            "timeout": 3,
+            "headers": {
+              "Authorization": "Bearer $PIXAGENCY_TOKEN"
+            },
+            "allowedEnvVars": [
+              "PIXAGENCY_TOKEN"
+            ]
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "http",
+            "url": "http://localhost:8080/api/hooks",
+            "timeout": 3,
+            "headers": {
+              "Authorization": "Bearer $PIXAGENCY_TOKEN"
+            },
+            "allowedEnvVars": [
+              "PIXAGENCY_TOKEN"
+            ]
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "hooks": [
+          {
+            "type": "http",
+            "url": "http://localhost:8080/api/hooks",
+            "timeout": 3,
+            "headers": {
+              "Authorization": "Bearer $PIXAGENCY_TOKEN"
+            },
+            "allowedEnvVars": [
+              "PIXAGENCY_TOKEN"
+            ]
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "http",
+            "url": "http://localhost:8080/api/hooks",
+            "timeout": 3,
+            "headers": {
+              "Authorization": "Bearer $PIXAGENCY_TOKEN"
+            },
+            "allowedEnvVars": [
+              "PIXAGENCY_TOKEN"
+            ]
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "http",
+            "url": "http://localhost:8080/api/hooks",
+            "timeout": 3,
+            "headers": {
+              "Authorization": "Bearer $PIXAGENCY_TOKEN"
+            },
+            "allowedEnvVars": [
+              "PIXAGENCY_TOKEN"
+            ]
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "http",
+            "url": "http://localhost:8080/api/hooks",
+            "timeout": 3,
+            "headers": {
+              "Authorization": "Bearer $PIXAGENCY_TOKEN"
+            },
+            "allowedEnvVars": [
+              "PIXAGENCY_TOKEN"
+            ]
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "http",
+            "url": "http://localhost:8080/api/hooks",
+            "timeout": 3,
+            "headers": {
+              "Authorization": "Bearer $PIXAGENCY_TOKEN"
+            },
+            "allowedEnvVars": [
+              "PIXAGENCY_TOKEN"
+            ]
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "http",
+            "url": "http://localhost:8080/api/hooks",
+            "timeout": 3,
+            "headers": {
+              "Authorization": "Bearer $PIXAGENCY_TOKEN"
+            },
+            "allowedEnvVars": [
+              "PIXAGENCY_TOKEN"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

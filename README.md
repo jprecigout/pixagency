@@ -10,13 +10,18 @@ docker compose up --build
 
 Puis ouvrir http://localhost:8080.
 
-Signaler une session :
+Signaler une session à la main (les sessions Claude Code se signalent seules, voir ci-dessous) :
 
 ```bash
 curl -X PUT http://localhost:8080/api/sessions/demo-1 \
+  -H "Authorization: Bearer $PIXAGENCY_TOKEN" \
   -H 'content-type: application/json' \
   -d '{"name":"Ma session","status":"running"}'
 ```
+
+## Brancher Claude Code
+
+Voir [docs/hooks.md](docs/hooks.md) : un bloc `hooks` à copier dans `~/.claude/settings.json`, et un jeton `PIXAGENCY_TOKEN` partagé avec le serveur.
 
 ## Développer
 
