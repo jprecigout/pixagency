@@ -1,0 +1,117 @@
+/* Global theme: dark dashboard, one accent colour per session status. */
+:root {
+  --bg: #12131a;
+  --panel: #1c1e28;
+  --text: #e8e9f0;
+  --muted: #9a9db0;
+  --starting: #7aa2ff;
+  --running: #4cd98a;
+  --waiting: #ffc94d;
+  --completed: #8a8fa3;
+  --failed: #ff6b6b;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+/* Keep `hidden` effective even on elements given a display value. */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.topbar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #2a2d3a;
+}
+
+.topbar h1 { margin: 0; font-size: 1.4rem; }
+
+.connection { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.connection.online { color: var(--running); }
+.connection.offline { color: var(--failed); }
+
+main { padding: 1.5rem; max-width: 60rem; margin: 0 auto; }
+
+.empty { color: var(--muted); }
+
+.feedback-row { display: flex; gap: 1rem; align-items: center; }
+.feedback { color: var(--muted); }
+
+.retry {
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid #3a3e50;
+  border-radius: 0.4rem;
+  padding: 0.3rem 0.8rem;
+  cursor: pointer;
+}
+
+.retry:focus-visible { outline: 2px solid var(--starting); outline-offset: 2px; }
+
+.sessions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+}
+
+.session {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.9rem 1rem;
+  background: var(--panel);
+  border-radius: 0.6rem;
+  border-left: 4px solid var(--status-color, var(--muted));
+}
+
+.session p { margin: 0; }
+.session-name { font-weight: 600; overflow-wrap: anywhere; }
+.session-meta { color: var(--muted); font-size: 0.85rem; }
+
+.status-dot {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--status-color, var(--muted));
+}
+
+/* Status colour is driven by the data-status attribute set in main.js. */
+.session[data-status="starting"] { --status-color: var(--starting); }
+.session[data-status="running"] { --status-color: var(--running); }
+.session[data-status="waiting"] { --status-color: var(--waiting); }
+.session[data-status="completed"] { --status-color: var(--completed); }
+.session[data-status="failed"] { --status-color: var(--failed); }
+
+.session[data-status="running"] .status-dot { animation: pulse 1.6s ease-in-out infinite; }
+
+@keyframes pulse { 50% { opacity: 0.35; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .session[data-status="running"] .status-dot { animation: none; }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

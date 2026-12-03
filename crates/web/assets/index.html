@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pixagency</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Pixagency</h1>
+    <!-- Live connection indicator, updated by view.js. -->
+    <p id="connection" class="connection" role="status">Connexion…</p>
+  </header>
+
+  <main>
+    <h2 class="visually-hidden">Sessions Claude</h2>
+    <noscript><p class="feedback">Pixagency a besoin de JavaScript pour afficher les sessions.</p></noscript>
+    <!-- Loading and error messages; the list itself is not a live region to avoid re-reading it. -->
+    <div class="feedback-row">
+      <p id="feedback" class="feedback" role="status" hidden></p>
+      <button id="retry" type="button" class="retry" hidden>Réessayer</button>
+    </div>
+    <p id="empty" class="empty" hidden>Aucune session pour le moment.</p>
+    <ul id="sessions" class="sessions"></ul>
+  </main>
+
+  <!-- Template cloned for each session card. -->
+  <template id="session-template">
+    <li class="session">
+      <span class="status-dot" aria-hidden="true"></span>
+      <div class="session-body">
+        <p class="session-name"></p>
+        <p class="session-meta"><span class="session-status"></span> · <time class="session-time"></time></p>
+      </div>
+    </li>
+  </template>
+</body>
+</html>

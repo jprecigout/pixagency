@@ -1,0 +1,15 @@
+services:
+  pixagency:
+    build: .
+    image: pixagency:latest
+    ports:
+      - "8080:8080"
+    environment:
+      RUST_LOG: info
+    restart: unless-stopped
+    # Hardening: the binary needs no write access and no Linux capability.
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
