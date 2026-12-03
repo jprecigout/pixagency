@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 11 11">
+  <title>Pixagency</title>
+  <rect width="11" height="11" rx="2.4" fill="#F5C518"/>
+  <g shape-rendering="crispEdges">
+  <rect x="2" y="2" width="5" height="1" fill="#15171E"/>
+  <rect x="2" y="3" width="2" height="1" fill="#15171E"/>
+  <rect x="6" y="3" width="2" height="1" fill="#15171E"/>
+  <rect x="2" y="4" width="2" height="1" fill="#15171E"/>
+  <rect x="6" y="4" width="2" height="1" fill="#15171E"/>
+  <rect x="2" y="5" width="5" height="1" fill="#15171E"/>
+  <rect x="2" y="6" width="2" height="1" fill="#15171E"/>
+  <rect x="2" y="7" width="2" height="1" fill="#15171E"/>
+  <rect x="2" y="8" width="2" height="1" fill="#15171E"/>
+  </g>
+</svg>
