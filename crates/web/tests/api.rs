@@ -12,12 +12,16 @@ use axum::Router;
 use http_body_util::BodyExt;
 use pixagency_application::SessionService;
 use pixagency_infrastructure::{InMemorySessionRepository, SystemClock};
-use pixagency_web::{router, AppState};
+use pixagency_web::{router, AccessToken, AppState};
 use serde_json::{json, Value};
 use tokio_util::sync::CancellationToken;
 use tower::ServiceExt;
 
 fn app_with(capacity: usize, shutdown: CancellationToken) -> Router {
+    app_full(capacity, shutdown, None)
+}
+
+fn app_full(capacity: usize, shutdown: CancellationToken, token: Option<&str>) -> Router {
     let service = SessionService::new(
         Arc::new(InMemorySessionRepository::new()),
         Arc::new(SystemClock),
@@ -26,6 +30,7 @@ fn app_with(capacity: usize, shutdown: CancellationToken) -> Router {
     router(AppState {
         service: Arc::new(service),
         shutdown,
+        write_token: token.and_then(AccessToken::new),
     })
 }
 
@@ -136,7 +141,7 @@ async fn forbidden_transition_is_conflict() {
     .await;
     let (status, body) = send(
         &app,
-        put_session("s1", json!({"name": "Demo", "status": "running"})),
+        put_session("s1", json!({"name": "Demo", "status": "failed"})),
     )
     .await;
     assert_eq!(status, StatusCode::CONFLICT);
@@ -164,6 +169,15 @@ async fn index_and_scripts_are_served() {
 
     let (status, _) = send(&app, get("/js/main.js")).await;
     assert_eq!(status, StatusCode::OK);
+
+    // The pixel font is vendored, served from the same origin (CSP).
+    let response = app
+        .clone()
+        .oneshot(get("/fonts/press-start-2p.woff2"))
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(response.headers()[header::CONTENT_TYPE], "font/woff2");
 
     let (status, _) = send(&app, get("/missing.txt")).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
@@ -238,4 +252,83 @@ async fn events_stream_ends_on_shutdown() {
         body.is_ok(),
         "sse stream must end once shutdown is cancelled"
     );
+}
+
+fn post_hook(body: Value, bearer: Option<&str>) -> Request<Body> {
+    let mut request = Request::post("/api/hooks").header(header::CONTENT_TYPE, "application/json");
+    if let Some(token) = bearer {
+        request = request.header(header::AUTHORIZATION, format!("Bearer {token}"));
+    }
+    request.body(Body::from(body.to_string())).unwrap()
+}
+
+fn hook_body(event: &str) -> Value {
+    json!({
+        "session_id": "1a2b3c4d-0000-4000-8000-000000000000",
+        "transcript_path": "/tmp/t.jsonl",
+        "cwd": "/home/me/pixagency",
+        "permission_mode": "default",
+        "hook_event_name": event,
+        "notification_type": "permission_prompt",
+        "tool_input": {"command": "ls"}
+    })
+}
+
+#[tokio::test]
+async fn hooks_update_sessions_and_answer_no_content() {
+    let app = app();
+    let (status, body) = send(&app, post_hook(hook_body("SessionStart"), None)).await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    assert!(body.is_empty(), "claude code expects an empty 2xx body");
+    send(&app, post_hook(hook_body("Notification"), None)).await;
+
+    let (_, body) = send(&app, get("/api/sessions")).await;
+    let sessions: Value = serde_json::from_slice(&body).unwrap();
+    assert_eq!(sessions[0]["name"], "pixagency · 1a2b3c4d");
+    assert_eq!(sessions[0]["status"], "waiting");
+}
+
+#[tokio::test]
+async fn ignored_or_rejected_hooks_still_succeed() {
+    let app = app();
+    let (status, _) = send(&app, post_hook(hook_body("PreCompact"), None)).await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+
+    let mut invalid = hook_body("Stop");
+    invalid["session_id"] = json!("bad id!");
+    let (status, _) = send(&app, post_hook(invalid, None)).await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+
+    let (_, body) = send(&app, get("/api/sessions")).await;
+    assert_eq!(serde_json::from_slice::<Value>(&body).unwrap(), json!([]));
+}
+
+#[tokio::test]
+async fn unreadable_hook_is_a_json_error() {
+    let (status, body) = send(&app(), post_hook(json!({"cwd": "/x"}), None)).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert!(serde_json::from_slice::<Value>(&body).unwrap()["error"].is_string());
+}
+
+#[tokio::test]
+async fn write_routes_require_the_token_when_configured() {
+    let app = app_full(16, CancellationToken::new(), Some("s3cret"));
+
+    let (status, _) = send(&app, post_hook(hook_body("SessionStart"), None)).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    let (status, _) = send(&app, post_hook(hook_body("SessionStart"), Some("wrong"))).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    let (status, _) = send(
+        &app,
+        put_session("s1", json!({"name": "x", "status": "running"})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+
+    let (status, _) = send(&app, post_hook(hook_body("SessionStart"), Some("s3cret"))).await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+
+    // Reads stay open.
+    let (status, _) = send(&app, get("/api/sessions")).await;
+    assert_eq!(status, StatusCode::OK);
 }

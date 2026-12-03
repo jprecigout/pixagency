@@ -1,14 +1,17 @@
 /**
  * Entry point and composition root of the interface: wires the API adapter,
- * the store and the view, and owns the loading logic.
+ * the store and the views, and owns the loading logic.
  * @module main
  */
 
 import { fetchSessions, subscribeToEvents } from "./api.js";
+import { OfficeView } from "./office.js";
 import { SessionStore } from "./store.js";
 import {
   onRetry,
+  renderCounters,
   renderSessions,
+  setupViewToggle,
   showConnection,
   showLoadError,
   showLoaded,
@@ -16,6 +19,12 @@ import {
 } from "./view.js";
 
 const store = new SessionStore();
+const office = new OfficeView(
+  document.getElementById("office"),
+  document.getElementById("desk-labels"),
+  document.getElementById("tooltip"),
+  document.getElementById("office-empty"),
+);
 
 /** Number of the latest reload; older responses are ignored. */
 let latestReload = 0;
@@ -38,7 +47,11 @@ async function reload() {
   }
 }
 
+// Every view observes the same store.
+store.subscribe((sessions) => office.update(sessions));
 store.subscribe(renderSessions);
+store.subscribe(renderCounters);
+setupViewToggle();
 onRetry(() => {
   showLoading();
   reload();

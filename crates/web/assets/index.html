@@ -4,29 +4,54 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pixagency</title>
+  <link rel="preload" href="/fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <script type="module" src="/js/main.js"></script>
 </head>
 <body>
   <header class="topbar">
-    <h1>Pixagency</h1>
-    <!-- Live connection indicator, updated by view.js. -->
-    <p id="connection" class="connection" role="status">Connexion…</p>
+    <div class="brand">
+      <h1>Pixagency</h1>
+      <!-- Live connection indicator, updated by view.js. -->
+      <p id="connection" class="connection" role="status">Connexion…</p>
+    </div>
+    <!-- Counters per status, rebuilt by view.js. -->
+    <ul id="counters" class="counters" aria-label="Sessions par statut"></ul>
+    <button id="toggle-view" type="button" class="pixel-button" aria-pressed="false">Vue liste</button>
   </header>
 
   <main>
-    <h2 class="visually-hidden">Sessions Claude</h2>
     <noscript><p class="feedback">Pixagency a besoin de JavaScript pour afficher les sessions.</p></noscript>
-    <!-- Loading and error messages; the list itself is not a live region to avoid re-reading it. -->
+    <!-- Loading and error messages. -->
     <div class="feedback-row">
       <p id="feedback" class="feedback" role="status" hidden></p>
-      <button id="retry" type="button" class="retry" hidden>Réessayer</button>
+      <button id="retry" type="button" class="pixel-button" hidden>Réessayer</button>
     </div>
-    <p id="empty" class="empty" hidden>Aucune session pour le moment.</p>
-    <ul id="sessions" class="sessions"></ul>
+
+    <!-- Office view: pixel-art scene drawn by office.js. -->
+    <section id="office-view" class="office" aria-label="Bureau">
+      <div class="office-frame">
+        <canvas id="office" role="img" aria-label="Bureau"></canvas>
+        <!-- One button per desk, positioned by office.js over the canvas. -->
+        <div id="desk-labels" class="desk-labels"></div>
+        <p id="office-empty" class="office-empty" hidden>Aucune session<br><span>Lancez claude !</span></p>
+        <div id="tooltip" class="tooltip" role="tooltip" hidden>
+          <p class="tooltip-name"></p>
+          <p class="tooltip-status"></p>
+          <p class="tooltip-time"></p>
+        </div>
+      </div>
+      <p class="hint">Survolez ou touchez un bureau, ou parcourez les noms avec Tab, pour voir le détail d'une session.</p>
+    </section>
+
+    <!-- List view: accessible alternative to the office. -->
+    <section id="list-view" aria-label="Liste des sessions" hidden>
+      <p id="empty" class="empty" hidden>Aucune session pour le moment.</p>
+      <ul id="sessions" class="sessions"></ul>
+    </section>
   </main>
 
-  <!-- Template cloned for each session card. -->
+  <!-- Template cloned for each session card of the list view. -->
   <template id="session-template">
     <li class="session">
       <span class="status-dot" aria-hidden="true"></span>

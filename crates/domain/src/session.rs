@@ -130,11 +130,12 @@ impl SessionStatus {
 
     /// Tells whether moving from `self` to `next` respects the lifecycle.
     ///
-    /// An active session may move to any status; an ended session may only be
-    /// restarted (`Starting`) or keep its status, so repeating the same report
-    /// stays idempotent.
+    /// Any move is allowed except jumping straight from one terminal status
+    /// to the other (`Completed` <-> `Failed`): an ended session may keep its
+    /// status (repeated report) or resume with any active status, as Claude
+    /// Code sessions do after an API error or a `--resume` (ADR 0005).
     pub fn can_transition_to(self, next: Self) -> bool {
-        next == self || !self.is_terminal() || next == Self::Starting
+        next == self || !self.is_terminal() || !next.is_terminal()
     }
 }
 
@@ -268,22 +269,23 @@ mod tests {
     }
 
     #[test]
-    fn ended_session_can_only_restart() {
+    fn ended_session_can_resume_but_not_switch_terminal_status() {
         let mut session = sample(SessionStatus::Completed);
         let err = session
-            .change_status(SessionStatus::Running, DateTime::UNIX_EPOCH)
+            .change_status(SessionStatus::Failed, DateTime::UNIX_EPOCH)
             .unwrap_err();
         assert_eq!(
             err,
             DomainError::InvalidTransition {
                 from: SessionStatus::Completed,
-                to: SessionStatus::Running
+                to: SessionStatus::Failed
             }
         );
         assert_eq!(session.status(), SessionStatus::Completed);
         session
-            .change_status(SessionStatus::Starting, DateTime::UNIX_EPOCH)
+            .change_status(SessionStatus::Running, DateTime::UNIX_EPOCH)
             .unwrap();
+        assert_eq!(session.status(), SessionStatus::Running);
     }
 
     #[test]
