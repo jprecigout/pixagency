@@ -1,7 +1,7 @@
 //! Input port of the application: what the outside world may ask.
 
 use async_trait::async_trait;
-use pixagency_domain::{Session, SessionEvent, SessionStatus};
+use pixagency_domain::{DomainError, Session, SessionEvent, SessionStatus};
 use tokio::sync::broadcast;
 
 use crate::error::ApplicationError;
@@ -15,6 +15,33 @@ pub struct ReportSession {
     pub name: String,
     /// Reported status.
     pub status: SessionStatus,
+}
+
+/// Raw Claude Code hook event, as received from the hook (ADR 0005).
+#[derive(Debug, Clone)]
+pub struct HookEvent {
+    /// Claude Code session identifier (`session_id`).
+    pub session_id: String,
+    /// Name of the hook event (`hook_event_name`), e.g. `Stop`.
+    pub event_name: String,
+    /// Working directory of the session (`cwd`), used for the display name.
+    pub cwd: Option<String>,
+    /// Kind of notification (`notification_type`), for `Notification` events.
+    pub notification_type: Option<String>,
+}
+
+/// Result of ingesting a hook event.
+///
+/// Rejections are outcomes, not errors: a hook must never disturb Claude, so
+/// the caller acknowledges every readable event and only logs problems.
+#[derive(Debug)]
+pub enum HookOutcome {
+    /// The session was created or updated.
+    Applied(Session),
+    /// The event does not affect the status.
+    Ignored,
+    /// The event broke a business rule (invalid id, forbidden transition).
+    Rejected(DomainError),
 }
 
 /// Session use cases, as seen by driving adapters (the web layer).
@@ -39,6 +66,14 @@ pub trait SessionUseCases: Send + Sync {
     /// Returns [`ApplicationError::Domain`] for an invalid id, name or status
     /// transition, and [`ApplicationError::Repository`] when the storage fails.
     async fn report_session(&self, command: ReportSession) -> Result<Session, ApplicationError>;
+
+    /// Translates a Claude Code hook event into a status change and applies it.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ApplicationError::Repository`] when the storage fails; every
+    /// business problem is reported as [`HookOutcome::Rejected`] instead.
+    async fn ingest_hook(&self, event: HookEvent) -> Result<HookOutcome, ApplicationError>;
 
     /// Subscribes to every future [`SessionEvent`].
     ///

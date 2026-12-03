@@ -2,6 +2,10 @@
 
 Base : `http://<hôte>:8080`. Toutes les réponses JSON utilisent `snake_case`.
 
+## Authentification
+
+Si la variable d'environnement `PIXAGENCY_TOKEN` est définie, les routes d'écriture (`PUT /api/sessions/{id}`, `POST /api/hooks`) exigent l'en-tête `Authorization: Bearer <jeton>` (schéma insensible à la casse) ; sinon elles répondent `401` avec `{"error": ...}`. Les routes de lecture restent ouvertes.
+
 ## Objet `Session`
 
 ```json
@@ -18,7 +22,7 @@ Base : `http://<hôte>:8080`. Toutes les réponses JSON utilisent `snake_case`.
 | `id` | chaîne | 1 à 128 caractères parmi `A-Z a-z 0-9 - _ .` |
 | `name` | chaîne | 1 à 200 caractères après suppression des espaces autour |
 | `status` | chaîne | `starting`, `running`, `waiting`, `completed`, `failed` |
-| `updated_at` | date RFC 3339 (UTC) | instant du dernier changement |
+| `updated_at` | date RFC 3339 (UTC) | instant du dernier changement de statut ou de nom (un signalement identique ne le modifie pas) |
 
 ## Endpoints
 
@@ -32,7 +36,7 @@ Liste de toutes les sessions, triées par `id`. Réponse `200` : tableau de `Ses
 
 ### `PUT /api/sessions/{id}`
 
-Crée la session ou met à jour son nom et son statut. Renvoyer la même requête est sans effet de bord (idempotent), y compris pour une session terminée.
+Crée la session ou met à jour son nom et son statut. Renvoyer la même requête est sans effet de bord (idempotent), y compris pour une session terminée. Une session terminée peut reprendre avec n'importe quel statut actif.
 
 Corps :
 
@@ -44,7 +48,8 @@ Corps :
 |---|---|
 | `200` | Session créée ou mise à jour ; le corps contient la `Session`. |
 | `400` | Corps qui n'est pas du JSON valide. |
-| `409` | Transition interdite (session terminée qui passe à un autre statut que `starting`). |
+| `401` | Jeton absent ou invalide (si `PIXAGENCY_TOKEN` est défini). |
+| `409` | Transition interdite : passage direct entre `completed` et `failed`. |
 | `415` | En-tête `Content-Type: application/json` absent. |
 | `422` | Identifiant ou nom invalide, statut inconnu ou champ manquant. |
 | `500` | Échec du stockage. |
@@ -58,6 +63,18 @@ curl -X PUT http://localhost:8080/api/sessions/demo-1 \
   -H 'content-type: application/json' \
   -d '{"name":"Refacto Cyward","status":"running"}'
 ```
+
+### `POST /api/hooks`
+
+Reçoit le JSON d'un hook HTTP de Claude Code (16 Mio maximum), tel quel (voir [ADR 0005](adr/0005-source-des-sessions-hooks-claude-code.md) et [docs/hooks.md](hooks.md)). Champs lus : `session_id`, `hook_event_name`, `cwd` (facultatif), `notification_type` (facultatif) ; les autres sont ignorés.
+
+| Code | Cas |
+|---|---|
+| `204` | Événement lisible : appliqué, ignoré (sans effet sur le statut) ou refusé par une règle métier (journalisé). Corps vide, ce que Claude Code traite comme un succès. |
+| `400` / `415` / `422` | Corps illisible ou champ obligatoire absent (`{"error": ...}`). |
+| `413` | Corps de plus de 16 Mio. |
+| `401` | Jeton absent ou invalide (si `PIXAGENCY_TOKEN` est défini). |
+| `500` | Échec du stockage. |
 
 ### `GET /api/events`
 
