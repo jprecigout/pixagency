@@ -1,6 +1,8 @@
 # Pixagency
 
-Application de supervision des sessions Claude : un serveur Rust (`axum`) reçoit l'état des sessions et l'affiche en temps réel dans une interface web.
+Application de supervision des sessions Claude : un serveur Rust (`axum`) reçoit l'état des sessions et l'affiche en temps réel dans un bureau en pixel art, où chaque session est un personnage à son poste.
+
+![Le bureau Pixagency](docs/images/bureau.png)
 
 ## Lancer
 
@@ -42,3 +44,8 @@ En mode debug, les fichiers de `crates/web/assets/` sont relus depuis le disque 
 - [Décisions (ADR)](docs/adr/)
 
 Les règles de contribution sont dans [CLAUDE.md](CLAUDE.md).
+
+## Crédits
+
+- Police [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) de CodeMan38, sous licence SIL Open Font License 1.1 ([`crates/web/assets/fonts/OFL.txt`](crates/web/assets/fonts/OFL.txt)).
+- Sprites du bureau dessinés pour Pixagency, directement en code (`crates/web/assets/js/sprites.js`).

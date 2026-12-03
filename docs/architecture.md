@@ -2,7 +2,7 @@
 
 Pixagency est un serveur Rust unique qui expose une API REST, un flux temps réel SSE et l'interface web (HTML/CSS/JS embarqués dans le binaire). Il tourne dans un conteneur Docker.
 
-Décisions associées : [ADR 0001](adr/0001-frontend-html-js-servi-par-axum.md) (interface), [ADR 0002](adr/0002-temps-reel-sse.md) (temps réel), [ADR 0003](adr/0003-image-docker-distroless.md) (image Docker), [ADR 0004](adr/0004-stockage-en-memoire-provisoire.md) (stockage), [ADR 0005](adr/0005-source-des-sessions-hooks-claude-code.md) (hooks Claude Code).
+Décisions associées : [ADR 0001](adr/0001-frontend-html-js-servi-par-axum.md) (interface), [ADR 0002](adr/0002-temps-reel-sse.md) (temps réel), [ADR 0003](adr/0003-image-docker-distroless.md) (image Docker), [ADR 0004](adr/0004-stockage-en-memoire-provisoire.md) (stockage), [ADR 0005](adr/0005-source-des-sessions-hooks-claude-code.md) (hooks Claude Code), [ADR 0006](adr/0006-interface-bureau-pixel-art.md) (interface en bureau pixel art).
 
 ## Architecture hexagonale
 

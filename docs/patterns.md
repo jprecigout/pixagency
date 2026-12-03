@@ -26,6 +26,10 @@ Chaque pattern utilisé dans le code est listé ici avec son emplacement et la r
 | Pattern | Emplacement | Justification |
 |---|---|---|
 | Adapter | `crates/web/assets/js/api.js` | Seul module qui connaît les URL et le transport ; l'interface reste indépendante du serveur. |
-| Observer | `SessionStore` (`crates/web/assets/js/store.js`) | La vue s'abonne au store et se redessine à chaque changement ; données et rendu restent découplés. |
+| Observer | `SessionStore` (`crates/web/assets/js/store.js`) ; observateurs `OfficeView.update`, `renderSessions`, `renderCounters` | Le bureau, la liste et les compteurs s'abonnent au même store et se redessinent à chaque changement ; données et rendu restent découplés. |
 | Template | `<template id="session-template">` (`index.html`), `view.js` | Une carte de session est clonée depuis un modèle HTML et remplie par `textContent` : pas d'injection possible. |
-| Composition Root | `crates/web/assets/js/main.js` | Assemble l'API, le store et la vue ; seul module qui connaît les trois. |
+| Composition Root | `crates/web/assets/js/main.js` | Assemble l'API, le store et les vues ; seul module qui les connaît tous. |
+| Flyweight | `sprite()` et son cache (`crates/web/assets/js/sprites.js`) | Chaque sprite (bureau, écran, bulle, personnage par apparence et pose) est dessiné une seule fois puis partagé par tous les bureaux. |
+| Strategy (sélectionnée par statut) | `STATUS_RENDERERS` (`crates/web/assets/js/office.js`) | Un objet de rendu par statut (personnage, écran, bulle) : ajouter un statut revient à ajouter une entrée, sans `if` dispersés. |
+| Game Loop | `OfficeView.tick` (`office.js`) | Boucle `requestAnimationFrame` qui ne redessine que si l'image d'animation, les données ou la taille changent, et ne dessine rien quand le bureau n'est pas visible (vue liste, onglet en arrière-plan, où le navigateur ralentit aussi la boucle). |
+| Event Delegation | écouteurs de `#desk-labels` (`office.js`) | Un seul jeu d'écouteurs pour toutes les étiquettes ; les boutons sont réutilisés par identifiant de session, ce qui préserve le focus clavier lors des mises à jour en direct. |

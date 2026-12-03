@@ -170,6 +170,15 @@ async fn index_and_scripts_are_served() {
     let (status, _) = send(&app, get("/js/main.js")).await;
     assert_eq!(status, StatusCode::OK);
 
+    // The pixel font is vendored, served from the same origin (CSP).
+    let response = app
+        .clone()
+        .oneshot(get("/fonts/press-start-2p.woff2"))
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(response.headers()[header::CONTENT_TYPE], "font/woff2");
+
     let (status, _) = send(&app, get("/missing.txt")).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
 
