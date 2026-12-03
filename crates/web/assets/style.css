@@ -1,7 +1,15 @@
-/* Pixel font, vendored with its licence (fonts/OFL.txt): no external request. */
+/* Fonts vendored with their licences (fonts/OFL-*.txt): no external request. */
 @font-face {
   font-family: "Press Start 2P";
   src: url("/fonts/press-start-2p.woff2") format("woff2");
+  font-display: swap;
+}
+
+/* Brand font of the logo wordmark. */
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/fonts/space-grotesk-700.woff2") format("woff2");
+  font-weight: 700;
   font-display: swap;
 }
 
@@ -43,15 +51,25 @@ body {
   border-bottom: 4px solid var(--panel-edge);
 }
 
-.brand { display: flex; flex-direction: column; gap: 0.4rem; }
+.brand { display: flex; align-items: center; gap: 0.75rem; }
+.brand-text { display: flex; flex-direction: column; gap: 0.4rem; }
 
+/* Pixel "P" logo: 35 px = 7 grid cells x 5, every cell the same size. */
+.logo {
+  display: block;
+  width: 35px;
+  height: 35px;
+}
+
+/* Wordmark as in the logo: lowercase Space Grotesk, tight letter spacing. */
 .topbar h1 {
   margin: 0;
-  font-family: var(--pixel);
-  font-size: 1rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-shadow: 3px 3px 0 var(--panel-edge);
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.75rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: #f4f5f7;
 }
 
 .connection {

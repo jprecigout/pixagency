@@ -170,6 +170,21 @@ async fn index_and_scripts_are_served() {
     let (status, _) = send(&app, get("/js/main.js")).await;
     assert_eq!(status, StatusCode::OK);
 
+    // Logo of the header and favicon.
+    for path in ["/logo.svg", "/favicon.svg"] {
+        let response = app.clone().oneshot(get(path)).await.unwrap();
+        assert_eq!(response.status(), StatusCode::OK, "{path}");
+        assert_eq!(response.headers()[header::CONTENT_TYPE], "image/svg+xml");
+    }
+
+    let response = app
+        .clone()
+        .oneshot(get("/apple-touch-icon.png"))
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(response.headers()[header::CONTENT_TYPE], "image/png");
+
     // The pixel font is vendored, served from the same origin (CSP).
     let response = app
         .clone()
@@ -178,6 +193,8 @@ async fn index_and_scripts_are_served() {
         .unwrap();
     assert_eq!(response.status(), StatusCode::OK);
     assert_eq!(response.headers()[header::CONTENT_TYPE], "font/woff2");
+    let (status, _) = send(&app, get("/fonts/space-grotesk-700.woff2")).await;
+    assert_eq!(status, StatusCode::OK);
 
     let (status, _) = send(&app, get("/missing.txt")).await;
     assert_eq!(status, StatusCode::NOT_FOUND);

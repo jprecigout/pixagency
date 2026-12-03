@@ -4,16 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pixagency</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <script type="module" src="/js/main.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <h1>Pixagency</h1>
-      <!-- Live connection indicator, updated by view.js. -->
-      <p id="connection" class="connection" role="status">Connexion…</p>
+      <img class="logo" src="/logo.svg" alt="" width="35" height="35">
+      <div class="brand-text">
+        <h1>pixagency</h1>
+        <!-- Live connection indicator, updated by view.js. -->
+        <p id="connection" class="connection" role="status">Connexion…</p>
+      </div>
     </div>
     <!-- Counters per status, rebuilt by view.js. -->
     <ul id="counters" class="counters" aria-label="Sessions par statut"></ul>

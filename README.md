@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/images/logo.png" alt="Logo Pixagency" width="420"></p>
+
 # Pixagency
 
 Application de supervision des sessions Claude : un serveur Rust (`axum`) reçoit l'état des sessions et l'affiche en temps réel dans un bureau en pixel art, où chaque session est un personnage à son poste.
@@ -47,5 +49,8 @@ Les règles de contribution sont dans [CLAUDE.md](CLAUDE.md).
 
 ## Crédits
 
-- Police [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) de CodeMan38, sous licence SIL Open Font License 1.1 ([`crates/web/assets/fonts/OFL.txt`](crates/web/assets/fonts/OFL.txt)).
+- Logo : un « P » en pixels dont l'œil observe les agents et dont le pixel du bas signale une session active. Il vient de la maquette « Logo Pixagency » de Claude Design. Sa grille est dans [`tools/gen_logo.py`](tools/gen_logo.py), qui génère `logo.svg` et `favicon.svg` (`python3 tools/gen_logo.py`) ; `python3 tools/render_logo_png.py` régénère les versions PNG.
+- Polices sous licence SIL Open Font License 1.1 :
+  - [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk) de Florian Karsten, pour le nom ([`OFL-space-grotesk.txt`](crates/web/assets/fonts/OFL-space-grotesk.txt)) ;
+  - [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) de CodeMan38, pour l'interface pixel ([`OFL-press-start-2p.txt`](crates/web/assets/fonts/OFL-press-start-2p.txt)).
 - Sprites du bureau dessinés pour Pixagency, directement en code (`crates/web/assets/js/sprites.js`).
