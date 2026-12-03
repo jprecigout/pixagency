@@ -4,6 +4,9 @@
 //! type. It builds the adapters, injects them into the application service
 //! (**Dependency Injection**) and starts the HTTP server.
 
+mod banner;
+
+use std::io::{IsTerminal, Write};
 use std::net::SocketAddr;
 use std::num::NonZeroUsize;
 use std::sync::Arc;
@@ -42,7 +45,8 @@ async fn main() -> anyhow::Result<()> {
     let write_token = std::env::var("PIXAGENCY_TOKEN")
         .ok()
         .and_then(AccessToken::new);
-    if write_token.is_none() {
+    let write_token_set = write_token.is_some();
+    if !write_token_set {
         tracing::warn!("PIXAGENCY_TOKEN is not set: write routes accept anyone");
     }
 
@@ -56,6 +60,24 @@ async fn main() -> anyhow::Result<()> {
     let listener = tokio::net::TcpListener::bind(addr)
         .await
         .with_context(|| format!("cannot bind {addr}"))?;
+    // Banner once the address is bound, so it only shows a working URL.
+    if banner::enabled(std::env::var("PIXAGENCY_BANNER").ok().as_deref()) {
+        let stdout = std::io::stdout();
+        let style = banner::Style::detect(
+            stdout.is_terminal(),
+            std::env::var_os("NO_COLOR").as_deref(),
+            std::env::var_os("TERM").as_deref(),
+        );
+        let info = banner::BannerInfo {
+            version: env!("CARGO_PKG_VERSION"),
+            addr,
+            token_required: write_token_set,
+        };
+        // A banner that cannot be written (closed stdout) must not stop the server.
+        let _ = stdout
+            .lock()
+            .write_all(banner::render(&info, style).as_bytes());
+    }
     tracing::info!(%addr, "pixagency listening");
 
     // One token drives both the HTTP server and the open SSE streams, so
